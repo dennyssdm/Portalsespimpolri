@@ -799,6 +799,18 @@ startxref
       >
         {(path === '/sarana-prasarana/elibrary' || path === '/sarana-prasarana/ejurnal' || path === '/sarana-prasarana/simpati-sespim' || path === '/sarana-prasarana/cek-plagiarisme' || path === '/sarana-prasarana/perpusnas') && content.externalLink && (
           <div className="mt-8">
+            {path === '/sarana-prasarana/simpati-sespim' && (
+              <div className="mb-5">
+                <Image
+                  src="/images/logo-simpati-sespim.png"
+                  alt="Simpati Sespim - Sistem Informasi Manajemen Pendidikan Terintegrasi Sespim Lemdiklat Polri"
+                  width={960}
+                  height={400}
+                  priority
+                  className="h-auto w-full max-w-md sm:max-w-lg object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
+                />
+              </div>
+            )}
             <a
               href={content.externalLink.href}
               target="_blank"
