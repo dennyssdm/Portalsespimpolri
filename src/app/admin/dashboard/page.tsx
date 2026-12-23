@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Container } from '@/components/ui/Container'
+import { UserManagementWorkspace } from '@/components/admin/UserManagementWorkspace'
+import { ModuleStructureBanner, CmsDataStructureWorkspace, CMS_MODULE_SCHEMAS } from '@/components/admin/CmsDataStructurePanel'
 import { apiFetch, MODULE_TO_CONTENT_TYPE, API_BASE_URL, getMediaUrl } from '@/lib/api'
-import { 
+import {
   PlusIcon,
   PencilIcon,
   TrashIcon,
@@ -29,7 +31,8 @@ import {
   BookOpenIcon,
   EnvelopeIcon,
   CpuChipIcon,
-  ArrowPathIcon
+  ArrowPathIcon,
+  CircleStackIcon
 } from '@heroicons/react/24/outline'
 
 // Types for CMS items
@@ -47,13 +50,14 @@ type CMSItem = {
   year?: number
 }
 
-type RoleType = 'super_admin' | 'stakeholder' | 'admin' | 'serdik' | 'widyaiswara'
+type RoleType = 'super_admin' | 'stakeholder' | 'pimpinan' | 'admin' | 'serdik' | 'widyaiswara'
 
 // Initial mock data per module
 const initialMockData: Record<string, CMSItem[]> = {
   'Beranda': [
     { id: 'h-1', title: 'Wajah utama Portal Resmi Sespim Lemdiklat Polri', category: 'Hero Headline', date: '2026-07-01', status: 'Published' },
-    { id: 'h-2', title: 'Kata Sambutan Kepala Sespim Polri', category: 'Sambutan', date: '2026-07-02', status: 'Published' }
+    { id: 'h-2', title: 'Kata Sambutan Kepala Sespim Polri', category: 'Sambutan', date: '2026-07-02', status: 'Published' },
+    { id: 'h-3', title: 'Logo Polisi Bersama Masyarakat', category: 'Hero Logo', date: '2026-11-25', status: 'Published', image_url: '/images/logo-polisi-bersama-masyarakat.png' }
   ],
   'Profil': [
     { id: 'p-1', title: 'Sejarah Perkembangan Kampus Lembang', category: 'Sejarah Sespim', date: '2026-07-03', status: 'Published' },
@@ -126,7 +130,7 @@ const initialMockData: Record<string, CMSItem[]> = {
     { id: 's-1', title: 'eLibrary Katalog Digital SLIMS', category: 'eLibrary', date: '2026-07-01', status: 'Published' },
     { id: 's-2', title: 'Portal Perpusnas Indonesia', category: 'Perpusnas', date: '2026-07-01', status: 'Published' },
     { id: 's-3', title: 'Koleksi Ejurnal Internasional', category: 'Ejurnal', date: '2026-07-02', status: 'Published' },
-    { id: 's-4', title: 'LMS SIAPSESPIM Platform Pembelajaran', category: 'LMS SIAPSESPIM', date: '2026-07-02', status: 'Published' },
+    { id: 's-4', title: 'Simpati Sespim Platform Pembelajaran', category: 'Simpati Sespim', date: '2026-07-02', status: 'Published' },
     { id: 's-5', title: 'Turnitin Cek Plagiarisme', category: 'Cek Plagiarisme', date: '2026-07-03', status: 'Published' },
     { id: 's-6', title: 'Klinik Pratama Sespim Polri', category: 'Klinik Pratama', date: '2026-07-03', status: 'Published' },
     { id: 's-7', title: 'Repositori Produk / Karya Akademis Sespim', category: 'Produk / Karya Akademis', date: '2026-07-13', status: 'Published' }
@@ -155,7 +159,9 @@ const ADMIN_SIDEBAR_ITEMS: CMSSidebarItem[] = [
   { label: 'Sarana Prasarana', type: 'module', moduleName: 'Sarana Prasarana' },
   { label: 'Pembimbingan Naskap', type: 'module', moduleName: 'Pembimbingan Naskap' },
   { label: 'Laporan Sertifikasi', type: 'module', moduleName: 'Laporan Sertifikasi' },
-  { label: 'Agen Wira AI & Operator', type: 'module', moduleName: 'Agen Wira AI & Operator' }
+  { label: 'Agen Wira AI & Operator', type: 'module', moduleName: 'Agen Wira AI & Operator' },
+  { label: 'Manajemen Pengguna', type: 'module', moduleName: 'Manajemen Pengguna' },
+  { label: 'Struktur Data CMS', type: 'module', moduleName: 'Struktur Data CMS' }
 ]
 
 const SIDEBAR_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -172,6 +178,8 @@ const SIDEBAR_ICONS: Record<string, React.ComponentType<{ className?: string }>>
   'Pembimbingan Naskap': BookOpenIcon,
   'Laporan Sertifikasi': ShieldCheckIcon,
   'Agen Wira AI & Operator': CpuChipIcon,
+  'Manajemen Pengguna': UserGroupIcon,
+  'Struktur Data CMS': CircleStackIcon,
   'Analitik Kasespim': ChartBarIcon,
 }
 
@@ -196,7 +204,7 @@ function DashboardContent() {
     }
 
     const sessionUser = JSON.parse(userJson)
-    const validRoles = ['super_admin', 'admin', 'stakeholder', 'serdik', 'widyaiswara']
+    const validRoles = ['super_admin', 'admin', 'stakeholder', 'pimpinan', 'serdik', 'widyaiswara']
     if (!validRoles.includes(sessionUser.role)) {
       router.push('/login?message=forbidden')
       return
@@ -209,18 +217,18 @@ function DashboardContent() {
     }
   }, [router, activeRoleParam])
 
-  const activeRole: RoleType = ['super_admin', 'admin', 'stakeholder'].includes(activeRoleParam)
+  const activeRole: RoleType = ['super_admin', 'admin', 'stakeholder', 'pimpinan'].includes(activeRoleParam)
     ? activeRoleParam
     : (user ? (user.role as RoleType) : 'admin')
 
   const hasWriteAccess = activeRole === 'super_admin' || activeRole === 'admin'
   const hasDeleteAccess = activeRole === 'super_admin' || activeRole === 'admin'
-  
+
   const sidebarItems: CMSSidebarItem[] = useMemo(() => {
     if (activeRole === 'serdik' || activeRole === 'widyaiswara') {
       return [{ label: 'Profil Saya', type: 'module' as const, moduleName: 'Profil Saya' }]
     }
-    const baseItems = (activeRole === 'super_admin' || activeRole === 'stakeholder')
+    const baseItems = (activeRole === 'super_admin' || activeRole === 'stakeholder' || activeRole === 'pimpinan')
       ? [...ADMIN_SIDEBAR_ITEMS, { label: 'Analitik Kasespim', type: 'module' as const, moduleName: 'Analitik Kasespim' }]
       : ADMIN_SIDEBAR_ITEMS
     return [
@@ -264,7 +272,7 @@ function DashboardContent() {
   const [cpOtpTimer, setCpOtpTimer] = useState(60)
   // Selected item state for edit/delete/view
   const [selectedItem, setSelectedItem] = useState<CMSItem | null>(null)
- 
+
   // Profile update state
   const [profileName, setProfileName] = useState('')
   const [profileGelar, setProfileGelar] = useState('')
@@ -283,7 +291,7 @@ function DashboardContent() {
   const [profileAngkatan, setProfileAngkatan] = useState('')
   const [profileKeahlian, setProfileKeahlian] = useState('')
   const [profileSertifikasi, setProfileSertifikasi] = useState('')
- 
+
   // Initialize profile states when user is loaded
   useEffect(() => {
     if (user) {
@@ -349,8 +357,8 @@ function DashboardContent() {
       setFormProgOverview(Array.isArray(parsed.overview) ? parsed.overview.join('\n\n') : '')
       setFormProgFocusAreas(Array.isArray(parsed.focusAreas) ? parsed.focusAreas.join('\n') : '')
       setFormProgOutcomes(Array.isArray(parsed.outcomes) ? parsed.outcomes.join('\n') : '')
-      
-      const stagesStr = Array.isArray(parsed.stages) 
+
+      const stagesStr = Array.isArray(parsed.stages)
         ? parsed.stages.map((s: any) => `${s.title}: ${s.description}`).join('\n')
         : ''
       setFormProgStages(stagesStr)
@@ -383,7 +391,7 @@ function DashboardContent() {
     const overview = formProgOverview.split(/\r?\n\r?\n/).map(p => p.trim()).filter(Boolean)
     const focusAreas = formProgFocusAreas.split(/\r?\n/).map(f => f.trim()).filter(Boolean)
     const outcomes = formProgOutcomes.split(/\r?\n/).map(o => o.trim()).filter(Boolean)
-    
+
     const stages = formProgStages.split(/\r?\n/).map(line => {
       const idx = line.indexOf(':')
       if (idx !== -1) {
@@ -432,7 +440,7 @@ function DashboardContent() {
   const [formGaleriVideoItems, setFormGaleriVideoItems] = useState<{ title: string; description: string; category: string; url: string; cover: string; date: string }[]>([])
   const [formUnduhanItems, setFormUnduhanItems] = useState<{ title: string; description: string; fileName: string; href: string; format: string; category: string }[]>([])
   const [formKaryaAkademisItems, setFormKaryaAkademisItems] = useState<{ title: string; description: string; fileName: string; href: string; format: string; category: string; author: string; year: string }[]>([])
-  
+
   // Cek Plagiarisme (s-5) Specific Form Fields
   const [formPlagiarismDesc, setFormPlagiarismDesc] = useState('')
   const [formPlagiarismSources, setFormPlagiarismSources] = useState<{ domain: string; percentage: number; matchCount: number }[]>([])
@@ -474,7 +482,7 @@ function DashboardContent() {
   const [formKurikulumSespimmaDownloadUrl, setFormKurikulumSespimmaDownloadUrl] = useState('')
 
   const [formInpassingModules, setFormInpassingModules] = useState<{ id: string; order: number; title: string; description: string; videoHref?: string; pdfHref?: string; pdfFileName?: string }[]>([])
-  
+
   const [formContactChatbotName, setFormContactChatbotName] = useState('')
   const [formContactChatbotUrl, setFormContactChatbotUrl] = useState('')
   const [formContactAlamat, setFormContactAlamat] = useState('')
@@ -498,7 +506,7 @@ function DashboardContent() {
 
   // Claims List State and Helpers
   const [claimsList, setClaimsList] = useState<{ id: number; nrp_nip: string; name: string; certificate_code: string; completed_at: string }[]>([])
-  
+
   const fetchClaimsList = async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/inpassing-claims`)
@@ -548,7 +556,7 @@ function DashboardContent() {
       c.certificate_code,
       new Date(c.completed_at).toLocaleString('id-ID')
     ])
-    
+
     // Add BOM for proper UTF-8 Excel mapping
     const csvContent = '\uFEFF' + [
       headers.join(','),
@@ -602,7 +610,7 @@ function DashboardContent() {
   const [isNaskapCreateOpen, setIsNaskapCreateOpen] = useState(false)
   const [isNaskapEditOpen, setIsNaskapEditOpen] = useState(false)
   const [isNaskapDeleteOpen, setIsNaskapDeleteOpen] = useState(false)
-  
+
   const [naskapId, setNaskapId] = useState('')
   const [naskapName, setNaskapName] = useState('')
   const [naskapRank, setNaskapRank] = useState('Ajun Komisaris Besar Polisi')
@@ -877,11 +885,11 @@ function DashboardContent() {
         .catch(err => console.error('Failed to fetch users:', err))
     }
   }, [currentModule])
- 
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
- 
+
     const reader = new FileReader()
     reader.onload = (event) => {
       const img = new window.Image()
@@ -891,7 +899,7 @@ function DashboardContent() {
         const MAX_HEIGHT = 300
         let width = img.width
         let height = img.height
- 
+
         if (width > height) {
           if (width > MAX_WIDTH) {
             height *= MAX_WIDTH / width
@@ -903,7 +911,7 @@ function DashboardContent() {
             height = MAX_HEIGHT
           }
         }
- 
+
         canvas.width = width
         canvas.height = height
         const ctx = canvas.getContext('2d')
@@ -924,7 +932,7 @@ function DashboardContent() {
     setIsUpdatingProfile(true)
     setProfileSuccessMsg('')
     setProfileErrorMsg('')
- 
+
     try {
       const response = await fetch(`${API_BASE_URL}/api/users/${(user as any).id}`, {
         method: 'PUT',
@@ -949,7 +957,7 @@ function DashboardContent() {
           sertifikasi: activeRole === 'widyaiswara' ? profileSertifikasi : undefined
         })
       })
- 
+
       const data = await response.json()
       if (response.ok && data.status === 'success') {
         setProfileSuccessMsg('Profil pribadi berhasil diperbarui!')
@@ -984,7 +992,7 @@ function DashboardContent() {
       setIsUpdatingProfile(false)
     }
   }
- 
+
   const renderMyProfileWorkspace = () => {
     return (
       <div className="space-y-6 max-w-4xl mx-auto">
@@ -1002,7 +1010,7 @@ function DashboardContent() {
               <p className="text-xs text-neutral-400 mt-0.5">Kelola informasi profil pribadi, pangkat, gelar, dan foto Anda untuk tampilan sistem.</p>
             </div>
           </div>
- 
+
           <form onSubmit={handleUpdateProfile} className="space-y-4">
             {profileSuccessMsg && (
               <div className="p-3 bg-emerald-950/40 border border-emerald-900/60 rounded-xl text-emerald-400 text-xs font-semibold">
@@ -1014,8 +1022,8 @@ function DashboardContent() {
                 ✗ {profileErrorMsg}
               </div>
             )}
- 
-             <div className="grid gap-6 sm:grid-cols-2">
+
+            <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-[0.16em] text-neutral-400">Nama Lengkap</label>
                 <input
@@ -1231,7 +1239,7 @@ function DashboardContent() {
                 </div>
               )}
             </div>
- 
+
             <div className="pt-4 flex justify-end">
               <button
                 type="submit"
@@ -1503,14 +1511,14 @@ startxref
 
         {/* Visual Charts / Stats Grid */}
         <div className="grid gap-6 lg:grid-cols-2">
-          
+
           {/* Sebaran Status Naskap */}
           <div className="bg-neutral-950 p-6 rounded-2xl border border-neutral-800 space-y-4">
             <div>
               <h4 className="text-sm font-black uppercase text-polri-goldSoft tracking-wider">Sebaran Status Naskap</h4>
               <p className="text-xs text-neutral-400 mt-1">Perkembangan tahap penyusunan naskah akademik oleh seluruh peserta didik aktif.</p>
             </div>
-            
+
             <div className="space-y-3.5 pt-2">
               <div>
                 <div className="flex justify-between text-xs font-bold text-neutral-300 mb-1">
@@ -1521,7 +1529,7 @@ startxref
                   <div className="bg-emerald-500 h-full rounded-full" style={{ width: '77%' }}></div>
                 </div>
               </div>
-              
+
               <div>
                 <div className="flex justify-between text-xs font-bold text-neutral-300 mb-1">
                   <span>Proses Bimbingan Draf</span>
@@ -1604,7 +1612,7 @@ startxref
               <h4 className="text-sm font-black uppercase text-polri-goldSoft tracking-wider">Demografi Instansi Asal Serdik</h4>
               <p className="text-xs text-neutral-400 mt-1">Distribusi peserta didik aktif berdasarkan instansi asal / Polda pengirim.</p>
             </div>
-            
+
             <div className="space-y-3.5 pt-2">
               {sortedInstansi.length === 0 ? (
                 <>
@@ -1819,13 +1827,12 @@ startxref
                         {serdik.activeTitle || (serdik.proposedTitles && serdik.proposedTitles[0]) || 'Belum mengajukan'}
                       </td>
                       <td className="py-4 px-4 text-center">
-                        <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold ${
-                          serdik.status === 'Selesai' 
-                            ? 'bg-emerald-950 text-emerald-400 border border-emerald-900/50' 
+                        <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold ${serdik.status === 'Selesai'
+                            ? 'bg-emerald-950 text-emerald-400 border border-emerald-900/50'
                             : serdik.status === 'Bimbingan Draf'
                               ? 'bg-blue-950 text-blue-400 border border-blue-900/50'
                               : 'bg-amber-950 text-amber-400 border border-amber-900/50'
-                        }`}>
+                          }`}>
                           {serdik.status}
                         </span>
                       </td>
@@ -1877,10 +1884,10 @@ startxref
                       <td className="py-4 px-4 font-mono text-neutral-400">{visitor.nrp_nip}</td>
                       <td className="py-4 px-4 text-neutral-400 font-semibold">
                         <span className="capitalize">
-                          {visitor.role === 'serdik' 
-                            ? 'Serdik (Peserta Didik)' 
-                            : visitor.role === 'widyaiswara' 
-                              ? 'Widyaiswara' 
+                          {visitor.role === 'serdik'
+                            ? 'Serdik (Peserta Didik)'
+                            : visitor.role === 'widyaiswara'
+                              ? 'Widyaiswara'
                               : visitor.role}
                         </span>
                       </td>
@@ -1891,6 +1898,69 @@ startxref
                       </td>
                       <td className="py-4 pl-4 text-neutral-400 font-medium">
                         {new Date(visitor.last_active).toLocaleString('id-ID')}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Tracer Alamat IP & Aktivitas Pengunjung Terbaru */}
+        <div className="bg-neutral-950 p-6 rounded-2xl border border-neutral-800 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h4 className="text-sm font-black uppercase text-polri-goldSoft tracking-wider">Tracer Alamat IP &amp; Aktivitas Pengunjung</h4>
+              <p className="text-xs text-neutral-400 mt-1">Riwayat alamat IP client yang mengakses portal beserta ringkasan IP paling aktif.</p>
+            </div>
+            {Array.isArray(visitorStats?.topIps) && visitorStats.topIps.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {visitorStats.topIps.slice(0, 4).map((item: any) => (
+                  <span key={item.ip_address} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-neutral-900 border border-neutral-800 text-[10px] font-mono text-neutral-300">
+                    <span className="text-polri-goldSoft font-bold">{item.ip_address}</span>
+                    <span className="text-neutral-500">({item.hits}x)</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs text-neutral-300">
+              <thead>
+                <tr className="border-b border-neutral-800 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  <th className="pb-3 pr-4">Waktu</th>
+                  <th className="pb-3 px-4">Alamat IP</th>
+                  <th className="pb-3 px-4">Pengguna</th>
+                  <th className="pb-3 px-4">Peran</th>
+                  <th className="pb-3 pl-4">Aktivitas</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-800/50">
+                {!Array.isArray(visitorStats?.recentLogs) || visitorStats.recentLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-neutral-500 font-semibold">
+                      Belum ada log alamat IP yang tercatat.
+                    </td>
+                  </tr>
+                ) : (
+                  visitorStats.recentLogs.map((log: any) => (
+                    <tr key={log.id} className="hover:bg-neutral-900/30 transition">
+                      <td className="py-3 pr-4 text-neutral-400 whitespace-nowrap">
+                        {new Date(log.created_at).toLocaleString('id-ID')}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-polri-goldSoft whitespace-nowrap">
+                        {log.ip_address || '-'}
+                      </td>
+                      <td className="py-3 px-4 font-bold text-white">
+                        {log.name || 'Pengunjung Publik'}
+                      </td>
+                      <td className="py-3 px-4 text-neutral-400 capitalize">
+                        {log.role ? log.role.replace('_', ' ') : 'publik'}
+                      </td>
+                      <td className="py-3 pl-4 text-neutral-300 max-w-[260px] truncate" title={log.action}>
+                        {log.action}
                       </td>
                     </tr>
                   ))
@@ -2024,22 +2094,20 @@ startxref
           <button
             type="button"
             onClick={() => setWiraActiveTab('faq')}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${
-              wiraActiveTab === 'faq' 
-                ? 'bg-polri-maroon text-white shadow-md' 
+            className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${wiraActiveTab === 'faq'
+                ? 'bg-polri-maroon text-white shadow-md'
                 : 'text-neutral-400 hover:text-white'
-            }`}
+              }`}
           >
             📊 Analitik F.A.Q & Pertanyaan
           </button>
           <button
             type="button"
             onClick={() => setWiraActiveTab('operator')}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 ${
-              wiraActiveTab === 'operator' 
-                ? 'bg-emerald-700 text-white shadow-md' 
+            className={`flex-1 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 ${wiraActiveTab === 'operator'
+                ? 'bg-emerald-700 text-white shadow-md'
                 : 'text-neutral-400 hover:text-white'
-            }`}
+              }`}
           >
             🎧 Konsol Live Operator
             {(wiraStats?.unresolvedCount || 0) > 0 && (
@@ -2137,26 +2205,24 @@ startxref
                       <div
                         key={sess.session_id}
                         onClick={() => fetchWiraSessionMessages(sess.session_id)}
-                        className={`p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${
-                          isSelected
+                        className={`p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${isSelected
                             ? 'bg-neutral-800 border-polri-gold'
                             : isUnresolved
-                            ? 'bg-red-950/20 border-red-900/50 hover:bg-neutral-900'
-                            : isTookOver
-                            ? 'bg-emerald-950/20 border-emerald-900/50 hover:bg-neutral-900'
-                            : 'bg-neutral-900 border-neutral-800 hover:bg-neutral-800/60'
-                        }`}
+                              ? 'bg-red-950/20 border-red-900/50 hover:bg-neutral-900'
+                              : isTookOver
+                                ? 'bg-emerald-950/20 border-emerald-900/50 hover:bg-neutral-900'
+                                : 'bg-neutral-900 border-neutral-800 hover:bg-neutral-800/60'
+                          }`}
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-white">{sess.visitor_name}</span>
-                            <span className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${
-                              isUnresolved
+                            <span className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${isUnresolved
                                 ? 'bg-red-500 text-white animate-pulse'
                                 : isTookOver
-                                ? 'bg-emerald-500 text-white'
-                                : 'bg-neutral-800 text-neutral-400'
-                            }`}>
+                                  ? 'bg-emerald-500 text-white'
+                                  : 'bg-neutral-800 text-neutral-400'
+                              }`}>
                               {isUnresolved ? 'Perlu Operator' : isTookOver ? 'Operator Active' : 'AI Active'}
                             </span>
                           </div>
@@ -2214,13 +2280,12 @@ startxref
                   <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-neutral-900/60 rounded-xl border border-neutral-800/80 mb-4 scrollbar-thin">
                     {wiraSessionMessages.map((msg: any) => (
                       <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-start' : 'justify-end'}`}>
-                        <div className={`max-w-[85%] rounded-xl px-3.5 py-2 text-xs leading-relaxed ${
-                          msg.sender === 'user'
+                        <div className={`max-w-[85%] rounded-xl px-3.5 py-2 text-xs leading-relaxed ${msg.sender === 'user'
                             ? 'bg-neutral-800 text-white border border-neutral-700'
                             : msg.sender === 'operator'
-                            ? 'bg-emerald-950 border border-emerald-700 text-emerald-100'
-                            : 'bg-polri-maroon/80 border border-polri-gold/30 text-white'
-                        }`}>
+                              ? 'bg-emerald-950 border border-emerald-700 text-emerald-100'
+                              : 'bg-polri-maroon/80 border border-polri-gold/30 text-white'
+                          }`}>
                           <p className="text-[9px] font-black uppercase tracking-wider mb-0.5 text-neutral-400">
                             {msg.sender === 'user' ? `[Pengunjung] ${msg.visitor_name}` : msg.sender === 'operator' ? `[Operator] ${msg.operator_name}` : '[AI Agen Wira]'}
                           </p>
@@ -2345,7 +2410,7 @@ startxref
   const [naskapSearch, setNaskapSearch] = useState('')
 
   const renderPembimbinganNaskapWorkspace = () => {
-    const filteredList = bimbinganList.filter(item => 
+    const filteredList = bimbinganList.filter(item =>
       item.name.toLowerCase().includes(naskapSearch.toLowerCase()) ||
       (item.activeTitle && item.activeTitle.toLowerCase().includes(naskapSearch.toLowerCase()))
     )
@@ -2478,13 +2543,12 @@ startxref
                           {item.activeTitle || (item.proposedTitles && item.proposedTitles[0]) || '-'}
                         </td>
                         <td className="px-6 py-4 text-center">
-                          <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold ${
-                            item.status === 'Selesai' 
-                              ? 'bg-emerald-950 text-emerald-400 border border-emerald-900/50' 
+                          <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold ${item.status === 'Selesai'
+                              ? 'bg-emerald-950 text-emerald-400 border border-emerald-900/50'
                               : item.status === 'Bimbingan Draf'
                                 ? 'bg-blue-950 text-blue-400 border border-blue-900/50'
                                 : 'bg-amber-950 text-amber-400 border border-amber-900/50'
-                          }`}>
+                            }`}>
                             {item.status}
                           </span>
                         </td>
@@ -2977,11 +3041,11 @@ startxref
     const sourcesList: { domain: string; percentage: number; matchCount: number }[] = []
     let currentSource: any = null
     let descriptionText = ''
-    
+
     for (const line of lines) {
       const trimmed = line.trim()
       if (!trimmed) continue
-      
+
       const colonIdx = trimmed.indexOf(':')
       if (colonIdx === -1) {
         if (sourcesList.length === 0) {
@@ -2989,15 +3053,15 @@ startxref
         }
         continue
       }
-      
+
       const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
       const val = trimmed.substring(colonIdx + 1).trim()
-      
+
       if (key === 'DESKRIPSI') {
         descriptionText = val
         continue
       }
-      
+
       if (key === 'SUMBER') {
         currentSource = {
           domain: val,
@@ -3007,7 +3071,7 @@ startxref
         sourcesList.push(currentSource)
         continue
       }
-      
+
       if (currentSource) {
         if (key === 'PERSENTASE') {
           currentSource.percentage = parseInt(val, 10) || 0
@@ -3016,7 +3080,7 @@ startxref
         }
       }
     }
-    
+
     setFormPlagiarismDesc(descriptionText || contentStr)
     setFormPlagiarismSources(sourcesList)
   }
@@ -3029,18 +3093,18 @@ startxref
     for (const line of lines) {
       const trimmed = line.trim()
       if (!trimmed) continue
-      
+
       const colonIdx = trimmed.indexOf(':')
       if (colonIdx === -1) continue
       const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
       const val = trimmed.substring(colonIdx + 1).trim()
-      
+
       if (key === 'KATEGORI') {
         currentItem = { category: val, title: '', description: '', imageUrl: '', file: '', url: '' }
         list.push(currentItem)
         continue
       }
-      
+
       if (currentItem) {
         if (key === 'JUDUL') {
           currentItem.title = val
@@ -3095,7 +3159,7 @@ startxref
               >
                 Hapus
               </button>
-              
+
               {/* Preview image block */}
               <div className="bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800/80 flex gap-4 items-center">
                 <div className="relative w-20 h-12 shrink-0 rounded overflow-hidden bg-neutral-900 border border-polri-gold/20 flex items-center justify-center">
@@ -3220,18 +3284,18 @@ startxref
     for (const line of lines) {
       const trimmed = line.trim()
       if (!trimmed) continue
-      
+
       const colonIdx = trimmed.indexOf(':')
       if (colonIdx === -1) continue
       const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
       const val = trimmed.substring(colonIdx + 1).trim()
-      
+
       if (key === 'NAMA' || key === 'JUDUL') {
         currentItem = { title: val, description: '', fileName: '', href: '', format: 'PDF', category: key === 'JUDUL' ? 'Asisten Riset Dokumen' : 'Pelatihan Dasar' }
         list.push(currentItem)
         continue
       }
-      
+
       if (currentItem) {
         if (key === 'DESKRIPSI') {
           currentItem.description = val
@@ -3374,7 +3438,7 @@ startxref
         if (colonIdx === -1) continue
         const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
         const val = trimmed.substring(colonIdx + 1).trim()
-        
+
         if (key === 'NAMA') {
           item.title = val
           hasName = true
@@ -3444,7 +3508,7 @@ startxref
         if (colonIdx === -1) continue
         const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
         const val = trimmed.substring(colonIdx + 1).trim()
-        
+
         if (key === 'JUDUL' || key === 'NAMA') {
           item.title = val
           hasName = true
@@ -3499,7 +3563,7 @@ startxref
         if (colonIdx === -1) continue
         const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
         const val = trimmed.substring(colonIdx + 1).trim()
-        
+
         if (key === 'JUDUL' || key === 'NAMA') {
           item.title = val
           hasName = true
@@ -3557,7 +3621,7 @@ startxref
         if (colonIdx === -1) continue
         const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
         const val = trimmed.substring(colonIdx + 1).trim()
-        
+
         if (key === 'NAMA' || key === 'JUDUL') {
           item.title = val
           hasName = true
@@ -3615,7 +3679,7 @@ startxref
         if (colonIdx === -1) continue
         const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
         const val = trimmed.substring(colonIdx + 1).trim()
-        
+
         if (key === 'NAMA' || key === 'JUDUL') {
           item.title = val
           hasName = true
@@ -3668,19 +3732,19 @@ startxref
     for (const line of lines) {
       const trimmed = line.trim()
       if (!trimmed) continue
-      
+
       const colonIdx = trimmed.indexOf(':')
       if (colonIdx === -1) continue
       const key = trimmed.substring(0, colonIdx).trim().toUpperCase()
       const val = trimmed.substring(colonIdx + 1).trim()
-      
+
       if (key === 'MODUL') {
         const order = parseInt(val) || (list.length + 1)
         currentItem = { id: `modul-${order}`, order, title: '', description: '', videoHref: '', pdfHref: '', pdfFileName: '' }
         list.push(currentItem)
         continue
       }
-      
+
       if (currentItem) {
         if (key === 'JUDUL') {
           currentItem.title = val
@@ -3960,7 +4024,7 @@ startxref
       try {
         const parsed = JSON.parse(item.content || '{}')
         return <span className="font-bold text-polri-goldSoft">{parsed.summary || parsed.audience || '-'}</span>
-      } catch (e) {}
+      } catch (e) { }
     }
     if (item.id === 'p-1') return <span className="font-bold text-polri-goldSoft">Sejarah Sespim Polri</span>
     if (item.id === 'p-2') return <span className="font-bold text-polri-goldSoft">Visi & Misi Sespim</span>
@@ -3970,13 +4034,13 @@ startxref
     if (item.id === 'p-6') return <span className="font-bold text-polri-goldSoft">Fasilitas Belajar & Sarana</span>
     if (item.id === 'p-7') return <span className="font-bold text-polri-goldSoft">Alamat & Kontak Resmi</span>
     if (item.id === 'p-8') return <span className="font-bold text-polri-goldSoft">Dewan Redaksi Website</span>
-    
+
     return <span className="text-neutral-400 font-normal">{item.content ? item.content.substring(0, 80).replace(/\r?\n/g, ' ') + '...' : '-'}</span>
   }
 
   const getItemContentSnippet = (item: CMSItem): React.ReactNode => {
     const contentStr = item.content || ''
-    
+
     // Program Pendidikan parser
     if (item.id && item.id.startsWith('prog-')) {
       try {
@@ -3990,9 +4054,9 @@ startxref
             <div className="truncate max-w-[200px]"><span className="text-polri-goldSoft font-bold">Dokumen:</span> {docs}</div>
           </div>
         )
-      } catch (e) {}
+      } catch (e) { }
     }
-    
+
     // Pejabat parser (p-5)
     if (item.id === 'p-5') {
       const lines = contentStr.split('\n')
@@ -4104,6 +4168,72 @@ startxref
       )
     }
 
+    // Generic JSON structured content parser (e.g., Kurikulum e-2, Inpassing, etc.)
+    const trimmedContent = contentStr.trim()
+    if (trimmedContent.startsWith('{') || trimmedContent.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmedContent)
+        if (Array.isArray(parsed)) {
+          return (
+            <div className="flex flex-col gap-1 text-[10px] text-neutral-300">
+              <span className="inline-block w-max px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-polri-goldSoft font-bold">
+                JSON Array ({parsed.length} item)
+              </span>
+              <span className="text-neutral-400 truncate max-w-[210px]">
+                {parsed[0] ? Object.keys(parsed[0]).slice(0, 4).join(', ') : '-'}
+              </span>
+            </div>
+          )
+        }
+        if (parsed && typeof parsed === 'object') {
+          const keys = Object.keys(parsed)
+          return (
+            <div className="flex flex-col gap-1 text-[10px] text-neutral-300">
+              <span className="inline-block w-max px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-polri-goldSoft font-bold">
+                JSON Terstruktur ({keys.length} blok)
+              </span>
+              <div className="flex flex-wrap gap-1 max-w-[220px]">
+                {keys.slice(0, 4).map((k) => (
+                  <span key={k} className="px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-[9px] text-neutral-300 font-mono">
+                    {k}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      } catch (e) { }
+    }
+
+    // Grouped KEY: VALUE entries parser (Publikasi, Kalender, Galeri, Unduhan, Widyaiswara, dll)
+    if (/^(?:NAMA|JUDUL|KATEGORI|KELOMPOK|TIPE|DESKRIPSI):/im.test(trimmedContent)) {
+      const blocks = trimmedContent.split(/\n\s*\n/).filter((b) => b.trim())
+      const firstLines = (blocks[0] || trimmedContent)
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.includes(':'))
+        .slice(0, 3)
+
+      return (
+        <div className="flex flex-col gap-1 text-[10px] text-neutral-300 max-w-[220px]">
+          <span className="inline-block w-max px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-emerald-400 font-bold">
+            {blocks.length} Entri Terstruktur
+          </span>
+          {firstLines.map((line, i) => {
+            const idx = line.indexOf(':')
+            const key = line.substring(0, idx).trim()
+            const val = line.substring(idx + 1).trim()
+            return (
+              <div key={i} className="flex items-start gap-1 leading-tight">
+                <span className="text-polri-goldSoft font-bold shrink-0">{key}:</span>
+                <span className="text-neutral-200 truncate">{val || '-'}</span>
+              </div>
+            )
+          })}
+        </div>
+      )
+    }
+
     // General parser (Sejarah, Visi Misi, Tugas Fungsi, Berita, etc.)
     const lines = contentStr.split('\n').filter(l => l.trim()).slice(0, 3)
     return (
@@ -4125,22 +4255,63 @@ startxref
   }
 
   const getItemFrontEndRoute = (item: CMSItem) => {
-    if (item.id === 'p-1') return '/profil/sejarah'
-    if (item.id === 'p-2') return '/profil/visi-misi'
-    if (item.id === 'p-3') return '/profil/tugas-fungsi'
-    if (item.id === 'p-4') return '/profil/struktur-organisasi'
-    if (item.id === 'p-5') return '/profil/pejabat'
-    if (item.id === 'p-6') return '/profil/fasilitas'
-    if (item.id === 'p-7') return '/profil/kontak/contact'
-    if (item.id === 'p-8') return '/profil/kontak/susunan-redaksi'
-    if (item.id && item.id.startsWith('prog-')) {
-      const slug = item.id.replace('prog-', '')
+    const id = item.id || ''
+    if (id.startsWith('h-')) return '/'
+    if (id === 'p-1') return '/profil/sejarah'
+    if (id === 'p-2') return '/profil/visi-misi'
+    if (id === 'p-3') return '/profil/tugas-fungsi'
+    if (id === 'p-4') return '/profil/struktur-organisasi'
+    if (id === 'p-5') return '/profil/pejabat'
+    if (id === 'p-6') return '/profil/fasilitas'
+    if (id === 'p-7') return '/profil/kontak/contact'
+    if (id === 'p-8') return '/profil/kontak/susunan-redaksi'
+    if (id === 'e-1') return '/program-pendidikan/kalender-pendidikan'
+    if (id === 'e-2') return '/program-pendidikan/kurikulum'
+    if (id === 'e-3') return '/program-pendidikan/pedoman-akademik'
+    if (id === 'e-4') return '/program-pendidikan/evaluasi-pendidikan'
+    if (id === 'e-5') return '/program-pendidikan/peserta-didik'
+    if (id === 'e-6') return '/program-pendidikan/sespimti'
+    if (id === 'e-7') return '/program-pendidikan/sespimmen'
+    if (id === 'e-8') return '/program-pendidikan/sespimma'
+    if (id === 'e-9') return '/program-pendidikan/sppk'
+    if (id.startsWith('prog-')) {
+      const slug = id.replace('prog-', '')
       return `/program-pendidikan/${slug}`
     }
+    if (id === 'k-1') return '/kelembagaan-internal/setlem'
+    if (id === 'k-2') return '/kelembagaan-internal/jianbang'
+    if (id === 'k-3') return '/kelembagaan-internal/jianbang/ikas-alumni'
+    if (id === 'k-4') return '/kelembagaan-internal/bidang'
+    if (id === 'w-1') return '/widyaiswara/profil'
+    if (id === 'w-2') return '/widyaiswara/bidang-keahlian'
+    if (id === 'w-3') return '/widyaiswara/publikasi'
+    if (id === 'w-4') return '/widyaiswara/materi-terbuka'
+    if (id === 'w-5') return '/widyaiswara/pembimbingan-naskap'
+    if (id === 'w-6') return '/widyaiswara/inpassing'
+    if (id === 'w-7') return '/widyaiswara/lsp-bnsp'
+    if (id === 'w-8') return '/widyaiswara/hanjar'
+    if (id === 'w-9') return '/widyaiswara/belajar-ai'
+    if (id.startsWith('pub-')) {
+      const catSlug = (item.category || '').toLowerCase().replace(/\s+/g, '-')
+      if (['artikel', 'policy-brief', 'kajian-strategis', 'naskah-akademik', 'jurnal-ilmiah', 'resensi-buku', 'karya-peserta-didik'].includes(catSlug)) {
+        return `/publikasi/${catSlug}`
+      }
+      return '/publikasi'
+    }
+    if (id === 'g-1') return '/galeri/foto'
+    if (id === 'g-2') return '/galeri/video'
+    if (id.startsWith('g-')) return '/unduhan'
+    if (id.startsWith('con-')) return '/kontak'
+    if (id === 's-1') return '/sarana-prasarana/elibrary'
+    if (id === 's-2') return '/sarana-prasarana/perpusnas'
+    if (id === 's-3') return '/sarana-prasarana/ejurnal'
+    if (id === 's-4') return '/sarana-prasarana/simpati-sespim'
+    if (id === 's-5') return '/sarana-prasarana/cek-plagiarisme'
+    if (id === 's-6') return '/sarana-prasarana/klinik-pratama'
+    if (id === 's-7') return '/sarana-prasarana/produk-karya'
     const catLower = (item.category || '').toLowerCase()
-    if (catLower.includes('berita') || catLower.includes('kegiatan')) {
-      const slug = item.title.toLowerCase().replace(/\s+/g, '-')
-      return `/berita/${slug}`
+    if (catLower.includes('berita') || catLower.includes('kegiatan') || id.startsWith('n-')) {
+      return `/berita/${id}`
     }
     return '-'
   }
@@ -4148,9 +4319,9 @@ startxref
   const renderProfilStructuredFields = (itemId: string) => {
     if (itemId === 'p-5') {
       const groups = [
-        'UNSUR PIMPINAN', 'SETLEM', 'JIANBANG', 
+        'UNSUR PIMPINAN', 'SETLEM', 'JIANBANG',
         'BIDANG STRATEGI', 'BIDANG MANAJEMEN', 'BIDANG HUKUM & PERUNDANG-UNDANGAN (KUMDANG)',
-        'BIDANG PENGETAHUAN SOCIAL (PENGSOS)', 'BIDANG PROFESI DAN TEKNOLOGI (PROFTEK)', 
+        'BIDANG PENGETAHUAN SOCIAL (PENGSOS)', 'BIDANG PROFESI DAN TEKNOLOGI (PROFTEK)',
         'BIDANG PEMBINAAN TENAGA PENDIDIK (BIDBINGADIK)', 'PARA KEPALA SEKOLAH'
       ]
       return (
@@ -4531,7 +4702,7 @@ startxref
     return (
       <div className="space-y-6 max-h-[400px] overflow-y-auto pr-2 border-t border-b border-neutral-800 py-4 text-neutral-200">
         <p className="text-[10px] font-bold text-polri-goldSoft uppercase tracking-wider">Kurikulum Umum 4 Sekolah</p>
-        
+
         {/* SESPIMTI */}
         <div className="p-3 bg-neutral-950 rounded-xl border border-neutral-800 space-y-2">
           <p className="text-xs font-black text-polri-gold">1. SESPIMTI</p>
@@ -4997,7 +5168,7 @@ startxref
               >
                 Hapus
               </button>
-              
+
               {/* Preview block inside card */}
               <div className="bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800/80 flex gap-4 items-center">
                 {/* Simulated Book Cover preview */}
@@ -5214,7 +5385,7 @@ startxref
               >
                 Hapus
               </button>
-              
+
               {/* Preview image block */}
               <div className="bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800/80 flex gap-4 items-center">
                 <div className="relative w-16 h-12 shrink-0 rounded overflow-hidden bg-neutral-900 border border-polri-gold/20 flex items-center justify-center">
@@ -5329,7 +5500,7 @@ startxref
               >
                 Hapus
               </button>
-              
+
               {/* Preview play block */}
               <div className="bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800/80 flex gap-4 items-center">
                 <div className="relative w-16 h-12 shrink-0 rounded overflow-hidden bg-neutral-900 border border-polri-gold/20 flex items-center justify-center">
@@ -5473,7 +5644,7 @@ startxref
               >
                 Hapus
               </button>
-              
+
               {/* Preview block */}
               <div className="bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800/80 flex gap-4 items-center">
                 <div className="relative w-12 h-12 shrink-0 rounded overflow-hidden bg-neutral-900 border border-polri-gold/20 flex items-center justify-center">
@@ -5613,7 +5784,7 @@ startxref
               >
                 Hapus
               </button>
-              
+
               <div className="bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800/80 flex gap-4 items-center">
                 <div className="w-8 h-8 rounded bg-polri-maroon/20 flex items-center justify-center text-polri-goldSoft font-black text-[10px] uppercase tracking-wider shrink-0">
                   {item.format || 'PDF'}
@@ -6031,15 +6202,15 @@ startxref
     const finalId = isProg ? `prog-${slugVal}` : undefined
     const isProfilStructured = currentModule === 'Profil' && ['p-5', 'p-6', 'p-7', 'p-8'].includes(finalId || '')
     const isPublikasi = currentModule === 'Publikasi'
-    const finalContent = isProg 
-      ? buildProgramContent(formTitle) 
-      : (isProfilStructured 
-          ? buildProfilContent(finalId || '') 
-          : (isPublikasi
-              ? buildPublikasiContent()
-              : formContent
-            )
+    const finalContent = isProg
+      ? buildProgramContent(formTitle)
+      : (isProfilStructured
+        ? buildProfilContent(finalId || '')
+        : (isPublikasi
+          ? buildPublikasiContent()
+          : formContent
         )
+      )
 
     const formData = new FormData()
     if (finalId) formData.append('id', finalId)
@@ -6300,42 +6471,42 @@ startxref
     const isGaleriVideo = currentModule === 'Galeri & Unduhan' && (selectedItem.category === 'Galeri Video' || selectedItem.id === 'g-2')
     const isUnduhan = (currentModule === 'Galeri & Unduhan' && (['g-3', 'g-4', 'g-5'].includes(selectedItem.id) || ['Template NASKAP', 'Template Policy Brief', 'Formulir Umum'].includes(selectedItem.category))) || (currentModule === 'Program Pendidikan' && (selectedItem.id === 'e-3' || selectedItem.category === 'pedoman-akademik'))
     const isKaryaAkademis = currentModule === 'Sarana Prasarana' && (selectedItem.category === 'Produk / Karya Akademis' || selectedItem.id === 's-7')
-    const finalContent = isProg 
-      ? buildProgramContent(formTitle) 
-      : (isProfilStructured 
-          ? buildProfilContent(selectedItem.id) 
-          : (isWidyaiswaraMateri 
-              ? buildMateriTerbukaContent() 
-              : (isWidyaiswaraInpassing 
-                  ? buildInpassingModulesContent() 
-                  : (isKurikulum
-                      ? buildKurikulumContent()
-                      : (isKalender
-                          ? buildKalenderContent()
-                          : (isPublikasi
-                              ? buildPublikasiContent()
-                              : (isPlagiarism
-                                  ? buildPlagiarismContent()
-                                  : (isGaleriFoto
-                                      ? buildGaleriFotoContent()
-                                      : (isGaleriVideo
-                                          ? buildGaleriVideoContent()
-                                          : (isUnduhan
-                                              ? buildUnduhanContent()
-                                              : (isKaryaAkademis
-                                                  ? buildKaryaAkademisContent()
-                                                  : formContent
-                                                )
-                                            )
-                                        )
-                                    )
-                                )
-                            )
+    const finalContent = isProg
+      ? buildProgramContent(formTitle)
+      : (isProfilStructured
+        ? buildProfilContent(selectedItem.id)
+        : (isWidyaiswaraMateri
+          ? buildMateriTerbukaContent()
+          : (isWidyaiswaraInpassing
+            ? buildInpassingModulesContent()
+            : (isKurikulum
+              ? buildKurikulumContent()
+              : (isKalender
+                ? buildKalenderContent()
+                : (isPublikasi
+                  ? buildPublikasiContent()
+                  : (isPlagiarism
+                    ? buildPlagiarismContent()
+                    : (isGaleriFoto
+                      ? buildGaleriFotoContent()
+                      : (isGaleriVideo
+                        ? buildGaleriVideoContent()
+                        : (isUnduhan
+                          ? buildUnduhanContent()
+                          : (isKaryaAkademis
+                            ? buildKaryaAkademisContent()
+                            : formContent
+                          )
                         )
+                      )
                     )
+                  )
                 )
+              )
             )
+          )
         )
+      )
 
     const formData = new FormData()
     formData.append('title', formTitle)
@@ -6368,8 +6539,8 @@ startxref
     }
 
     // Fallback local update
-    const updated = items.map((item) => 
-      item.id === selectedItem.id 
+    const updated = items.map((item) =>
+      item.id === selectedItem.id
         ? { ...item, title: formTitle, category: formCategory, status: formStatus, image_url: formImageUrl, content: formContent }
         : item
     )
@@ -6421,10 +6592,19 @@ startxref
   const getDisplayThumbnail = (item: CMSItem): string | null => {
     if (item.image_url) return item.image_url
     if (item.content) {
-      // Find the first image match from GAMBAR or FOTO keys
-      const match = item.content.match(/(?:GAMBAR|FOTO):\s*([^\n\r]+)/i)
-      if (match) {
-        return match[1].trim()
+      // Find the first image match from GAMBAR or FOTO keys on the same line
+      const regex = /(?:GAMBAR|FOTO):[ \t]*([^\n\r]+)/gi
+      let match: RegExpExecArray | null
+      while ((match = regex.exec(item.content)) !== null) {
+        const candidate = match[1].trim()
+        if (
+          candidate.startsWith('/') ||
+          candidate.startsWith('http://') ||
+          candidate.startsWith('https://') ||
+          candidate.startsWith('data:image/')
+        ) {
+          return candidate
+        }
       }
     }
     return null
@@ -6434,7 +6614,7 @@ startxref
   const filteredItems = items.filter((item) => {
 
     const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          item.category.toLowerCase().includes(searchQuery.toLowerCase())
+      item.category.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesStatus = statusFilter === 'All' ? true : item.status === statusFilter
     return matchesSearch && matchesStatus
   })
@@ -6443,6 +6623,7 @@ startxref
     switch (r) {
       case 'super_admin': return 'bg-emerald-100 text-emerald-800 border-emerald-300'
       case 'admin': return 'bg-blue-100 text-blue-800 border-blue-300'
+      case 'pimpinan': return 'bg-rose-100 text-rose-800 border-rose-300'
       default: return 'bg-neutral-100 text-neutral-800 border-neutral-300'
     }
   }
@@ -6451,6 +6632,7 @@ startxref
     switch (r) {
       case 'super_admin': return 'Super Admin (CRUD)'
       case 'admin': return 'Admin Staf (CRU)'
+      case 'pimpinan': return 'Pimpinan (Monitoring & Analitik)'
       default: return 'Akses Umum (Read Only)'
     }
   }
@@ -6523,11 +6705,10 @@ startxref
                     setCurrentModule(item.moduleName as string)
                     setCurrentSidebarLabel(item.label)
                   }}
-                  className={`w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold tracking-wide transition ${
-                    active 
-                      ? 'bg-polri-maroon text-white border border-polri-gold/20 shadow-md' 
+                  className={`w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold tracking-wide transition ${active
+                      ? 'bg-polri-maroon text-white border border-polri-gold/20 shadow-md'
                       : 'text-neutral-400 hover:bg-neutral-800 hover:text-white'
-                  }`}
+                    }`}
                 >
                   <IconComponent className="h-4 w-4 shrink-0" />
                   {item.label}
@@ -6572,7 +6753,7 @@ startxref
           <div className="flex items-center gap-4">
             <h2 className="text-sm font-black uppercase tracking-wider text-polri-goldSoft">Dasbor CMS &bull; {currentSidebarLabel}</h2>
           </div>
-          
+
           <div className="flex items-center gap-3">
             <span className={`px-2.5 py-1 text-[10px] font-black uppercase rounded-full border ${getRoleBadgeColor(activeRole)}`}>
               {activeRole}
@@ -6581,6 +6762,14 @@ startxref
         </header>
 
         {/* ROLE ALERTS */}
+        {activeRole === 'pimpinan' && (
+          <div className="bg-rose-950/35 border-b border-rose-900/50 px-6 py-3 text-xs text-rose-200 flex items-center gap-2">
+            <ShieldCheckIcon className="h-5 w-5 shrink-0 text-polri-goldSoft" />
+            <span>
+              <strong>Mode Pimpinan (Eksekutif / Read Only) Aktif:</strong> Anda memiliki akses penuh untuk memantau Analitik Kasespim, Laporan Sertifikasi, Pembimbingan Naskap, dan mengekspor daftar pengguna secara aman tanpa mengubah konfigurasi sistem.
+            </span>
+          </div>
+        )}
         {activeRole === 'stakeholder' && (
           <div className="bg-amber-950/40 border-b border-amber-900/60 px-6 py-3 text-xs text-amber-300 flex items-center gap-2">
             <ExclamationTriangleIcon className="h-5 w-5 shrink-0 text-amber-500" />
@@ -6618,6 +6807,10 @@ startxref
             renderAnalitikKasespimWorkspace()
           ) : currentModule === 'Agen Wira AI & Operator' ? (
             renderAgenWiraWorkspace()
+          ) : currentModule === 'Manajemen Pengguna' ? (
+            <UserManagementWorkspace activeRole={activeRole} />
+          ) : currentModule === 'Struktur Data CMS' ? (
+            <CmsDataStructureWorkspace />
           ) : (
             <>
               {/* Header Title Section */}
@@ -6625,231 +6818,232 @@ startxref
                 <div>
                   <h3 className="text-xl font-black text-white">{currentSidebarLabel}</h3>
                   <p className="text-xs text-neutral-400 mt-1">Kelola dan atur konfigurasi data konten dinamis untuk modul ini.</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => loadItems(currentModule)}
-                disabled={loading}
-                type="button"
-                className="inline-flex items-center gap-2 bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-300 hover:text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ArrowPathIcon className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                Perbarui
-              </button>
-              {hasWriteAccess && currentModule !== 'Profil' && (
-                <button
-                  onClick={handleOpenCreate}
-                  type="button"
-                  className="inline-flex items-center gap-2 bg-polri-maroon hover:bg-polri-brownDark text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md transition"
-                >
-                  <PlusIcon className="h-4 w-4" />
-                  Tambah Konten
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* SEARCH & FILTERS BAR */}
-          <div className="bg-neutral-950 p-4 rounded-2xl border border-neutral-800 flex flex-col gap-3 sm:flex-row sm:items-center justify-between">
-            {/* Search Input */}
-            <div className="relative flex-1 max-w-md">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-500">
-                <MagnifyingGlassIcon className="h-4 w-4" />
-              </span>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari berdasarkan judul atau kategori..."
-                className="w-full pl-10 pr-4 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-xs text-white outline-none focus:border-polri-gold placeholder:text-neutral-500"
-              />
-            </div>
-            
-            {/* Status Filter */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-neutral-400">Filter Status:</span>
-              <div className="flex bg-neutral-900 rounded-xl p-0.5 border border-neutral-800">
-                {(['All', 'Published', 'Draft'] as const).map((filter) => {
-                  const active = statusFilter === filter
-                  return (
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => loadItems(currentModule)}
+                    disabled={loading}
+                    type="button"
+                    className="inline-flex items-center gap-2 bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-300 hover:text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <ArrowPathIcon className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                    Perbarui
+                  </button>
+                  {hasWriteAccess && currentModule !== 'Profil' && (
                     <button
-                      key={filter}
+                      onClick={handleOpenCreate}
                       type="button"
-                      onClick={() => setStatusFilter(filter)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                        active 
-                          ? 'bg-neutral-800 text-polri-goldSoft shadow-sm' 
-                          : 'text-neutral-500 hover:text-neutral-300'
-                      }`}
+                      className="inline-flex items-center gap-2 bg-polri-maroon hover:bg-polri-brownDark text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md transition"
                     >
-                      {filter}
+                      <PlusIcon className="h-4 w-4" />
+                      Tambah Konten
                     </button>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* DATA TABLE */}
-          <div className="bg-neutral-950 rounded-2xl border border-neutral-800 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-neutral-300">
-                <thead className="bg-neutral-900/80 border-b border-neutral-800 text-neutral-400 font-bold uppercase tracking-wider text-[10px]">
-                  <tr>
-                    <th className="px-6 py-4">Gambar</th>
-                    <th className="px-6 py-4">Judul</th>
-                    <th className="px-6 py-4">Keterangan</th>
-                    <th className="px-6 py-4">Isi Konten</th>
-                    <th className="px-6 py-4">Elemen Front-End</th>
-                    <th className="px-6 py-4">Tautan URL</th>
-                    <th className="px-6 py-4">Tanggal / Status</th>
-                    <th className="px-6 py-4 text-center">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-800/60 font-semibold">
-                  {filteredItems.length > 0 ? (
-                    filteredItems.map((item) => (
-                      <tr key={item.id} className="hover:bg-neutral-900/30 transition">
-                        {/* 1. Gambar Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          {getDisplayThumbnail(item) ? (
-                            <img
-                              src={getMediaUrl(getDisplayThumbnail(item))}
-                              alt={item.title}
-                              className="w-14 h-10 object-cover rounded-lg border border-neutral-800 shadow"
-                            />
-                          ) : (
-                            <span className="text-[9px] text-neutral-500 font-black uppercase tracking-wider bg-neutral-900 border border-neutral-850 px-2.5 py-1.5 rounded-lg">
-                              No Image
-                            </span>
-                          )}
-                        </td>
-
-                        {/* 2. Judul Column */}
-                        <td className="px-6 py-4 font-bold text-white max-w-[160px] truncate" title={item.title}>
-                          {item.title}
-                        </td>
-
-                        {/* 3. Keterangan Column */}
-                        <td className="px-6 py-4 text-neutral-300 max-w-[180px] font-normal">
-                          {getItemDescription(item)}
-                        </td>
-
-                        {/* 4. Isi Konten Column */}
-                        <td className="px-6 py-4 text-neutral-400 max-w-[220px] font-normal">
-                          {getItemContentSnippet(item)}
-                        </td>
-
-                        {/* 5. Elemen Front-End Route Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="bg-neutral-900 text-polri-goldSoft px-2.5 py-1 rounded-lg border border-neutral-800 text-[10px] font-mono select-all">
-                            {getItemFrontEndRoute(item)}
-                          </span>
-                        </td>
-
-                        {/* 6. Tautan URL Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          {getItemFrontEndRoute(item) !== '-' ? (
-                            <a
-                              href={getItemFrontEndRoute(item)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-polri-gold/45 text-polri-goldSoft hover:text-white transition text-[10px] font-bold"
-                            >
-                              <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
-                              Buka Link
-                            </a>
-                          ) : (
-                            <span className="text-neutral-500 italic text-[10px]">-</span>
-                          )}
-                        </td>
-
-                        {/* 7. Tanggal / Status Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex flex-col gap-1.5">
-                            <span className="text-[10px] text-neutral-500 font-bold">{item.date}</span>
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase max-w-max ${
-                              item.status === 'Published' 
-                                ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-900/30' 
-                                : 'bg-amber-950/60 text-amber-400 border border-amber-900/30'
-                            }`}>
-                              <span className={`h-1 w-1 rounded-full ${item.status === 'Published' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-                              {item.status}
-                            </span>
-                          </div>
-                        </td>
-
-                        {/* 7. Aksi Column */}
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-1.5">
-                            {/* View button */}
-                            <button
-                              onClick={() => handleOpenView(item)}
-                              type="button"
-                              className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition border border-neutral-800"
-                              title="Lihat Detail Konten"
-                            >
-                              <EyeIcon className="h-4 w-4" />
-                            </button>
-
-                            {/* Edit Button */}
-                            {hasWriteAccess && (
-                              <button
-                                onClick={() => handleOpenEdit(item)}
-                                type="button"
-                                className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-polri-goldSoft hover:text-white transition border border-neutral-800 hover:border-polri-gold/45"
-                                title="Edit Konten"
-                              >
-                                <PencilIcon className="h-4 w-4" />
-                              </button>
-                            )}
-
-                            {/* Delete Button */}
-                            {hasDeleteAccess ? (
-                              <button
-                                onClick={() => handleOpenDelete(item)}
-                                type="button"
-                                className="p-2 rounded-lg bg-neutral-900 hover:bg-polri-maroon/20 text-polri-red hover:text-white transition border border-neutral-800 hover:border-polri-red/45"
-                                title="Hapus Konten"
-                              >
-                                <TrashIcon className="h-4 w-4" />
-                              </button>
-                            ) : hasWriteAccess && (
-                              <button
-                                disabled
-                                type="button"
-                                className="p-2 rounded-lg bg-neutral-900 text-neutral-700 border border-neutral-800 cursor-not-allowed"
-                                title="Aksi Hapus Dibatasi Hanya untuk Super Admin"
-                              >
-                                <TrashIcon className="h-4 w-4" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={8} className="px-6 py-10 text-center text-neutral-500 font-bold">
-                        {loading ? (
-                          <div className="flex flex-col items-center justify-center gap-3">
-                            <svg className="animate-spin h-6 w-6 text-polri-goldSoft" fill="none" viewBox="0 0 24 24">
-                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                            </svg>
-                            <span className="text-neutral-400 text-xs">Menghubungkan ke database & memuat data...</span>
-                          </div>
-                        ) : (
-                          'Belum ada data konten untuk pencarian/filter ini.'
-                        )}
-                      </td>
-                    </tr>
                   )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          </>
+                </div>
+              </div>
+
+              {/* MODULE DATA STRUCTURE SUMMARY */}
+              <ModuleStructureBanner moduleName={currentModule} items={items} />
+
+              {/* SEARCH & FILTERS BAR */}
+              <div className="bg-neutral-950 p-4 rounded-2xl border border-neutral-800 flex flex-col gap-3 sm:flex-row sm:items-center justify-between">
+                {/* Search Input */}
+                <div className="relative flex-1 max-w-md">
+                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-500">
+                    <MagnifyingGlassIcon className="h-4 w-4" />
+                  </span>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari berdasarkan judul atau kategori..."
+                    className="w-full pl-10 pr-4 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-xs text-white outline-none focus:border-polri-gold placeholder:text-neutral-500"
+                  />
+                </div>
+
+                {/* Status Filter */}
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-neutral-400">Filter Status:</span>
+                  <div className="flex bg-neutral-900 rounded-xl p-0.5 border border-neutral-800">
+                    {(['All', 'Published', 'Draft'] as const).map((filter) => {
+                      const active = statusFilter === filter
+                      return (
+                        <button
+                          key={filter}
+                          type="button"
+                          onClick={() => setStatusFilter(filter)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${active
+                              ? 'bg-neutral-800 text-polri-goldSoft shadow-sm'
+                              : 'text-neutral-500 hover:text-neutral-300'
+                            }`}
+                        >
+                          {filter}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* DATA TABLE */}
+              <div className="bg-neutral-950 rounded-2xl border border-neutral-800 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-neutral-300">
+                    <thead className="bg-neutral-900/80 border-b border-neutral-800 text-neutral-400 font-bold uppercase tracking-wider text-[10px]">
+                      <tr>
+                        <th className="px-6 py-4">Gambar</th>
+                        <th className="px-6 py-4">Judul</th>
+                        <th className="px-6 py-4">Keterangan</th>
+                        <th className="px-6 py-4">Isi Konten</th>
+                        <th className="px-6 py-4">Elemen Front-End</th>
+                        <th className="px-6 py-4">Tautan URL</th>
+                        <th className="px-6 py-4">Tanggal / Status</th>
+                        <th className="px-6 py-4 text-center">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-800/60 font-semibold">
+                      {filteredItems.length > 0 ? (
+                        filteredItems.map((item) => (
+                          <tr key={item.id} className="hover:bg-neutral-900/30 transition">
+                            {/* 1. Gambar Column */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              {getDisplayThumbnail(item) ? (
+                                <img
+                                  src={getMediaUrl(getDisplayThumbnail(item))}
+                                  alt={item.title}
+                                  className="w-14 h-10 object-cover rounded-lg border border-neutral-800 shadow"
+                                />
+                              ) : (
+                                <span className="text-[9px] text-neutral-500 font-black uppercase tracking-wider bg-neutral-900 border border-neutral-850 px-2.5 py-1.5 rounded-lg">
+                                  No Image
+                                </span>
+                              )}
+                            </td>
+
+                            {/* 2. Judul Column */}
+                            <td className="px-6 py-4 font-bold text-white max-w-[160px] truncate" title={item.title}>
+                              {item.title}
+                            </td>
+
+                            {/* 3. Keterangan Column */}
+                            <td className="px-6 py-4 text-neutral-300 max-w-[180px] font-normal">
+                              {getItemDescription(item)}
+                            </td>
+
+                            {/* 4. Isi Konten Column */}
+                            <td className="px-6 py-4 text-neutral-400 max-w-[220px] font-normal">
+                              {getItemContentSnippet(item)}
+                            </td>
+
+                            {/* 5. Elemen Front-End Route Column */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className="bg-neutral-900 text-polri-goldSoft px-2.5 py-1 rounded-lg border border-neutral-800 text-[10px] font-mono select-all">
+                                {getItemFrontEndRoute(item)}
+                              </span>
+                            </td>
+
+                            {/* 6. Tautan URL Column */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              {getItemFrontEndRoute(item) !== '-' ? (
+                                <a
+                                  href={getItemFrontEndRoute(item)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-polri-gold/45 text-polri-goldSoft hover:text-white transition text-[10px] font-bold"
+                                >
+                                  <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
+                                  Buka Link
+                                </a>
+                              ) : (
+                                <span className="text-neutral-500 italic text-[10px]">-</span>
+                              )}
+                            </td>
+
+                            {/* 7. Tanggal / Status Column */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex flex-col gap-1.5">
+                                <span className="text-[10px] text-neutral-500 font-bold">{item.date}</span>
+                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase max-w-max ${item.status === 'Published'
+                                    ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-900/30'
+                                    : 'bg-amber-950/60 text-amber-400 border border-amber-900/30'
+                                  }`}>
+                                  <span className={`h-1 w-1 rounded-full ${item.status === 'Published' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                                  {item.status}
+                                </span>
+                              </div>
+                            </td>
+
+                            {/* 7. Aksi Column */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex items-center justify-center gap-1.5">
+                                {/* View button */}
+                                <button
+                                  onClick={() => handleOpenView(item)}
+                                  type="button"
+                                  className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition border border-neutral-800"
+                                  title="Lihat Detail Konten"
+                                >
+                                  <EyeIcon className="h-4 w-4" />
+                                </button>
+
+                                {/* Edit Button */}
+                                {hasWriteAccess && (
+                                  <button
+                                    onClick={() => handleOpenEdit(item)}
+                                    type="button"
+                                    className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-polri-goldSoft hover:text-white transition border border-neutral-800 hover:border-polri-gold/45"
+                                    title="Edit Konten"
+                                  >
+                                    <PencilIcon className="h-4 w-4" />
+                                  </button>
+                                )}
+
+                                {/* Delete Button */}
+                                {hasDeleteAccess ? (
+                                  <button
+                                    onClick={() => handleOpenDelete(item)}
+                                    type="button"
+                                    className="p-2 rounded-lg bg-neutral-900 hover:bg-polri-maroon/20 text-polri-red hover:text-white transition border border-neutral-800 hover:border-polri-red/45"
+                                    title="Hapus Konten"
+                                  >
+                                    <TrashIcon className="h-4 w-4" />
+                                  </button>
+                                ) : hasWriteAccess && (
+                                  <button
+                                    disabled
+                                    type="button"
+                                    className="p-2 rounded-lg bg-neutral-900 text-neutral-700 border border-neutral-800 cursor-not-allowed"
+                                    title="Aksi Hapus Dibatasi Hanya untuk Super Admin"
+                                  >
+                                    <TrashIcon className="h-4 w-4" />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={8} className="px-6 py-10 text-center text-neutral-500 font-bold">
+                            {loading ? (
+                              <div className="flex flex-col items-center justify-center gap-3">
+                                <svg className="animate-spin h-6 w-6 text-polri-goldSoft" fill="none" viewBox="0 0 24 24">
+                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                </svg>
+                                <span className="text-neutral-400 text-xs">Menghubungkan ke database & memuat data...</span>
+                              </div>
+                            ) : (
+                              'Belum ada data konten untuk pencarian/filter ini.'
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
           )}
         </div>
       </main>
@@ -6875,7 +7069,7 @@ startxref
                     className="mt-2 w-full rounded-xl bg-neutral-950 border border-neutral-800 px-4 py-3 text-xs text-white outline-none focus:border-polri-gold placeholder:text-neutral-600"
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-[10px] font-black uppercase tracking-wider text-polri-maroon">Sub-Kategori</label>
                   <input
@@ -7196,7 +7390,7 @@ startxref
                     className="mt-2 w-full rounded-xl bg-neutral-950 border border-neutral-800 px-4 py-3 text-xs text-white outline-none focus:border-polri-gold"
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-[10px] font-black uppercase tracking-wider text-polri-maroon">Sub-Kategori</label>
                   <input
@@ -7556,37 +7750,50 @@ startxref
       {/* VIEW DETAILS MODAL */}
       {isViewModalOpen && selectedItem && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-scaleUp text-neutral-200">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl animate-scaleUp text-neutral-200">
             <div className="bg-neutral-950 p-5 border-b border-neutral-800 flex justify-between items-center">
-              <h4 className="text-sm font-black uppercase text-polri-goldSoft tracking-wider">Detail Konten</h4>
+              <h4 className="text-sm font-black uppercase text-polri-goldSoft tracking-wider">Detail &amp; Struktur Konten</h4>
               <button onClick={() => setIsViewModalOpen(false)} className="text-neutral-500 hover:text-white font-bold">&times;</button>
             </div>
-            <div className="p-6 space-y-4 text-xs">
+            <div className="p-6 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
               <div className="space-y-1">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-polri-maroon">Judul Konten</p>
                 <p className="text-sm font-black text-white">{selectedItem.title}</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-polri-maroon">Kategori</p>
-                  <p className="text-xs font-bold text-neutral-300">{selectedItem.category}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-neutral-950 p-3.5 rounded-xl border border-neutral-800">
+                <div>
+                  <p className="text-[9px] font-bold uppercase text-neutral-500">ID Record</p>
+                  <p className="font-mono text-polri-goldSoft font-bold mt-0.5">{selectedItem.id}</p>
                 </div>
+                <div>
+                  <p className="text-[9px] font-bold uppercase text-neutral-500">Tabel DB</p>
+                  <p className="font-mono text-emerald-400 mt-0.5">{CMS_MODULE_SCHEMAS[currentModule]?.tableName || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-[9px] font-bold uppercase text-neutral-500">Kategori</p>
+                  <p className="font-bold text-neutral-200 mt-0.5">{selectedItem.category}</p>
+                </div>
+                <div>
+                  <p className="text-[9px] font-bold uppercase text-neutral-500">Route Front-End</p>
+                  <p className="font-mono text-blue-300 mt-0.5 break-all">{getItemFrontEndRoute(selectedItem)}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-polri-maroon">Terakhir Modifikasi</p>
                   <p className="text-xs font-bold text-neutral-300">{selectedItem.date}</p>
                 </div>
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-polri-maroon">Status Publikasi</p>
-                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                  selectedItem.status === 'Published' 
-                    ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-900/30' 
-                    : 'bg-amber-950/60 text-amber-400 border border-amber-900/30'
-                }`}>
-                  {selectedItem.status}
-                </span>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-polri-maroon">Status Publikasi</p>
+                  <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${selectedItem.status === 'Published'
+                      ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-900/30'
+                      : 'bg-amber-950/60 text-amber-400 border border-amber-900/30'
+                    }`}>
+                    {selectedItem.status}
+                  </span>
+                </div>
               </div>
 
               {selectedItem.image_url && (
@@ -7597,9 +7804,20 @@ startxref
               )}
 
               <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-polri-maroon">Isi Konten (News / Detail)</p>
-                <div className="text-xs text-neutral-400 leading-6 bg-neutral-950 p-3 rounded-xl border border-neutral-800 max-h-40 overflow-y-auto whitespace-pre-line">
-                  {selectedItem.content || 'Konten belum diisi.'}
+                <p className="text-[10px] font-bold uppercase tracking-wider text-polri-maroon">Struktur Isi Konten</p>
+                <div className="text-xs text-neutral-300 leading-6 bg-neutral-950 p-3.5 rounded-xl border border-neutral-800 max-h-60 overflow-y-auto font-mono whitespace-pre-wrap break-words">
+                  {(() => {
+                    const raw = selectedItem.content || ''
+                    if (!raw.trim()) return 'Konten belum diisi.'
+                    if (raw.trim().startsWith('{') || raw.trim().startsWith('[')) {
+                      try {
+                        return JSON.stringify(JSON.parse(raw), null, 2)
+                      } catch {
+                        return raw
+                      }
+                    }
+                    return raw
+                  })()}
                 </div>
               </div>
 
@@ -7623,15 +7841,15 @@ startxref
           <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-scaleUp text-neutral-200">
             <div className="bg-neutral-950 p-5 border-b border-neutral-800 flex justify-between items-center">
               <h4 className="text-sm font-black uppercase text-polri-goldSoft tracking-wider">Ganti Kata Sandi Akun</h4>
-              <button 
-                onClick={() => setIsChangePasswordOpen(false)} 
+              <button
+                onClick={() => setIsChangePasswordOpen(false)}
                 type="button"
                 className="text-neutral-500 hover:text-white font-bold text-lg"
               >
                 &times;
               </button>
             </div>
-            
+
             <div className="p-6">
               {cpErrorMsg && (
                 <div className="mb-4 rounded-xl bg-rose-950/40 border border-rose-900/60 p-3 text-xs text-rose-300 flex items-start gap-2 leading-5">
@@ -7656,7 +7874,7 @@ startxref
                       Untuk keamanan, kami akan mengirimkan kode verifikasi OTP ke nomor WhatsApp di atas sebelum Anda dapat merubah kata sandi.
                     </p>
                   </div>
-                  
+
                   <button
                     type="submit"
                     className="w-full rounded-xl bg-polri-maroon hover:bg-polri-brownDark py-3 text-xs font-bold text-white transition"

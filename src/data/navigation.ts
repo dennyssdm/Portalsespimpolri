@@ -143,7 +143,7 @@ export const navigation: NavItem[] = [
       { label: 'eLibrary', href: '/sarana-prasarana/elibrary' },
       { label: 'Perpusnas', href: '/sarana-prasarana/perpusnas' },
       { label: 'Ejurnal', href: '/sarana-prasarana/ejurnal' },
-      { label: 'LMS SIAPSESPIM', href: '/sarana-prasarana/lms-siapsespim' },
+      { label: 'Simpati Sespim', href: '/sarana-prasarana/simpati-sespim' },
       { label: 'Cek Plagiarisme', href: '/sarana-prasarana/cek-plagiarisme' },
       { label: 'Simulasi', href: '/sarana-prasarana/simulasi' },
       { label: 'Dashboard', href: '/sarana-prasarana/dashboard' },

@@ -74,7 +74,7 @@ export default function Page() {
   // Filter serdikList based on role
   const displayedSerdikList = serdikList.filter(s => {
     if (!currentUser) return true // Show all if guest or admin/super_admin is viewing
-    if (['super_admin', 'admin', 'stakeholder'].includes(currentUser.role)) return true
+    if (['super_admin', 'admin', 'stakeholder', 'pimpinan'].includes(currentUser.role)) return true
     const userNrpNip = currentUser.nrpNip || currentUser.nrp_nip
     if (currentUser.role === 'widyaiswara') {
       return s.widyaiswaraNip === userNrpNip

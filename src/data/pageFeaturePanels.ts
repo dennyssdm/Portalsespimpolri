@@ -366,10 +366,10 @@ export const pageFeaturePanels: Record<string, PageFeaturePanel> = {
         href: '/sarana-prasarana/ejurnal'
       },
       {
-        title: 'LMS SIAPSESPIM',
+        title: 'Simpati Sespim',
         description: 'Gerbang pembelajaran digital, aktivitas kelas, dan pengelolaan materi pendidikan.',
         meta: 'Pembelajaran',
-        href: '/sarana-prasarana/lms-siapsespim'
+        href: '/sarana-prasarana/simpati-sespim'
       },
       {
         title: 'Cek Plagiarisme',
@@ -391,7 +391,7 @@ export const pageFeaturePanels: Record<string, PageFeaturePanel> = {
       },
       {
         title: 'Offcampus',
-        description: 'Media blended learning untuk kelas Google Meet, LMS, penugasan, dan akses referensi dari luar kampus.',
+        description: 'Media blended learning untuk kelas Google Meet, Simpati Sespim, penugasan, dan akses referensi dari luar kampus.',
         meta: 'Akses Jarak Jauh',
         href: '/sarana-prasarana/offcampus'
       },

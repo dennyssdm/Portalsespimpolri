@@ -797,7 +797,7 @@ startxref
         imageSrc={content.heroImage}
         imageAlt={content.heroImageAlt}
       >
-        {(path === '/sarana-prasarana/elibrary' || path === '/sarana-prasarana/ejurnal' || path === '/sarana-prasarana/lms-siapsespim' || path === '/sarana-prasarana/cek-plagiarisme' || path === '/sarana-prasarana/perpusnas') && content.externalLink && (
+        {(path === '/sarana-prasarana/elibrary' || path === '/sarana-prasarana/ejurnal' || path === '/sarana-prasarana/simpati-sespim' || path === '/sarana-prasarana/cek-plagiarisme' || path === '/sarana-prasarana/perpusnas') && content.externalLink && (
           <div className="mt-8">
             <a
               href={content.externalLink.href}
@@ -1132,10 +1132,10 @@ startxref
                       Masuk Google Meet
                     </a>
                     <Link
-                      href="/sarana-prasarana/lms-siapsespim"
+                      href="/sarana-prasarana/simpati-sespim"
                       className="inline-flex items-center justify-center rounded-lg border border-polri-gold/60 px-5 py-4 text-center text-sm font-black text-polri-goldSoft transition hover:bg-white/10"
                     >
-                      Buka LMS SIAPSESPIM
+                      Buka Simpati Sespim
                     </Link>
                   </div>
                 </div>
@@ -1165,7 +1165,7 @@ startxref
                     {[
                       'Tatap muka terbatas untuk penguatan arahan dan evaluasi.',
                       'Google Meet untuk sinkron daring dan diskusi real-time.',
-                      'LMS SIAPSESPIM untuk materi, tugas, dan arsip pembelajaran.',
+                      'Simpati Sespim untuk materi, tugas, dan arsip pembelajaran.',
                       'Referensi digital melalui eLibrary, Perpusnas, Ejurnal, dan Offcampus.'
                     ].map((item) => (
                       <div key={item} className="rounded-lg bg-polri-cream px-4 py-3 text-sm font-semibold leading-6 text-polri-brownDark">
@@ -1716,7 +1716,7 @@ startxref
                     <p className="mt-3 text-sm leading-7 text-neutral-700">{note.body}</p>
                   </div>
                 ))}
-                {content.externalLink && path !== '/sarana-prasarana/elibrary' && path !== '/sarana-prasarana/ejurnal' && path !== '/sarana-prasarana/lms-siapsespim' && path !== '/sarana-prasarana/cek-plagiarisme' && path !== '/sarana-prasarana/perpusnas' ? (
+                {content.externalLink && path !== '/sarana-prasarana/elibrary' && path !== '/sarana-prasarana/ejurnal' && path !== '/sarana-prasarana/simpati-sespim' && path !== '/sarana-prasarana/cek-plagiarisme' && path !== '/sarana-prasarana/perpusnas' ? (
                   <div className="rounded-lg border border-polri-gold/25 bg-polri-cream p-6">
                     <h3 className="font-black text-polri-brownDark">Akses Layanan</h3>
                     {content.externalLink.description ? (
@@ -1756,7 +1756,7 @@ startxref
       </section>
       {movePrioritySectionBelow ? prioritySection : null}
       {moveDiscoverySectionsBelow || moveSupportSectionsBelow ? discoverySections : null}
-      {path !== '/profil/sejarah' && path !== '/profil/visi-misi' && path !== '/profil/tugas-fungsi' && path !== '/profil/struktur-organisasi' && path !== '/profil/pejabat' && path !== '/profil/fasilitas' && path !== '/profil/kontak/contact' && path !== '/profil/kontak/susunan-redaksi' && path !== '/kontak' && path !== '/kelembagaan-internal' && path !== '/sarana-prasarana/elibrary' && path !== '/sarana-prasarana/ejurnal' && path !== '/sarana-prasarana/lms-siapsespim' && path !== '/sarana-prasarana/cek-plagiarisme' && path !== '/sarana-prasarana/perpusnas' && (
+      {path !== '/profil/sejarah' && path !== '/profil/visi-misi' && path !== '/profil/tugas-fungsi' && path !== '/profil/struktur-organisasi' && path !== '/profil/pejabat' && path !== '/profil/fasilitas' && path !== '/profil/kontak/contact' && path !== '/profil/kontak/susunan-redaksi' && path !== '/kontak' && path !== '/kelembagaan-internal' && path !== '/sarana-prasarana/elibrary' && path !== '/sarana-prasarana/ejurnal' && path !== '/sarana-prasarana/simpati-sespim' && path !== '/sarana-prasarana/cek-plagiarisme' && path !== '/sarana-prasarana/perpusnas' && (
         <section className="bg-polri-cream py-14">
           <Container>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">

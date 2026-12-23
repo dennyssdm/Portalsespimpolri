@@ -22,7 +22,7 @@ import {
   ArrowRightOnRectangleIcon
 } from '@heroicons/react/24/outline'
 
-type RoleType = 'super_admin' | 'stakeholder' | 'admin' | 'serdik' | 'widyaiswara'
+type RoleType = 'super_admin' | 'stakeholder' | 'pimpinan' | 'admin' | 'serdik' | 'widyaiswara'
 
 function LoginContent() {
   const router = useRouter()
@@ -103,7 +103,7 @@ function LoginContent() {
         setSsoModalOpen(false)
 
         // Redirect
-        if (sessionUser.role === 'super_admin' || sessionUser.role === 'admin' || sessionUser.role === 'stakeholder') {
+        if (sessionUser.role === 'super_admin' || sessionUser.role === 'admin' || sessionUser.role === 'stakeholder' || sessionUser.role === 'pimpinan') {
           router.push(`/admin/dashboard?role=${sessionUser.role}`)
         } else {
           const redirectUrl = searchParams.get('redirect')
@@ -361,6 +361,7 @@ function LoginContent() {
     switch (r) {
       case 'super_admin': return 'Super Admin (All Action)'
       case 'stakeholder': return 'Super Admin Read Only (Stakeholder)'
+      case 'pimpinan': return 'Pimpinan'
       case 'admin': return 'Admin (Staf)'
       case 'serdik': return 'User Serdik (Peserta Didik)'
       case 'widyaiswara': return 'User Widyaiswara (Tenaga Pendidik)'
@@ -463,8 +464,8 @@ function LoginContent() {
                 </div>
               )}
 
-              {/* ROLE: STAKEHOLDER (SUPER ADMIN READ-ONLY) */}
-              {authenticatedUser.roleKey === 'stakeholder' && (
+              {/* ROLE: STAKEHOLDER / PIMPINAN (READ-ONLY) */}
+              {(authenticatedUser.roleKey === 'stakeholder' || authenticatedUser.roleKey === 'pimpinan') && (
                 <div className="mt-6 grid gap-6 md:grid-cols-3">
                   <div className="rounded-2xl border border-neutral-200 bg-neutral-50/50 p-5 col-span-2">
                     <div className="flex justify-between items-center">
@@ -595,8 +596,8 @@ function LoginContent() {
                         <span>Cek Plagiarisme Turnitin</span>
                         <span>&rarr;</span>
                       </Link>
-                      <Link href="/sarana-prasarana/lms-siapsespim" className="flex items-center justify-between bg-white px-3 py-2.5 rounded-lg text-xs hover:text-polri-maroon shadow-sm">
-                        <span>LMS SIAPSESPIM</span>
+                      <Link href="/sarana-prasarana/simpati-sespim" className="flex items-center justify-between bg-white px-3 py-2.5 rounded-lg text-xs hover:text-polri-maroon shadow-sm">
+                        <span>Simpati Sespim</span>
                         <span>&rarr;</span>
                       </Link>
                       <Link href="/unduhan" className="flex items-center justify-between bg-white px-3 py-2.5 rounded-lg text-xs hover:text-polri-maroon shadow-sm">

@@ -3,7 +3,7 @@ export type DummyAccount = {
   nrpNip: string // NRP or NIP
   phone: string // Nomor HP / WhatsApp
   password: string // Kata Sandi
-  role: 'super_admin' | 'stakeholder' | 'admin' | 'serdik' | 'widyaiswara'
+  role: 'super_admin' | 'stakeholder' | 'pimpinan' | 'admin' | 'serdik' | 'widyaiswara'
   roleLabel: string
   details?: Record<string, string>
 }

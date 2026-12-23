@@ -344,7 +344,7 @@ export function Header() {
                         Profil Saya
                       </Link>
 
-                      {['super_admin', 'admin', 'stakeholder'].includes(user.role) && (
+                      {['super_admin', 'admin', 'stakeholder', 'pimpinan'].includes(user.role) && (
                         <Link
                           href={`/admin/dashboard?role=${user.role}&module=Beranda`}
                           onClick={() => setIsProfileDropdownOpen(false)}
@@ -421,7 +421,7 @@ export function Header() {
                   >
                     Profil
                   </Link>
-                  {['super_admin', 'admin', 'stakeholder'].includes(user.role) && (
+                  {['super_admin', 'admin', 'stakeholder', 'pimpinan'].includes(user.role) && (
                     <Link
                       href={`/admin/dashboard?role=${user.role}&module=Beranda`}
                       onClick={() => setOpen(false)}

@@ -1993,28 +1993,28 @@ export const pages: Record<string, PageContent> = {
       }
     ]
   },
-  '/sarana-prasarana/lms-siapsespim': {
-    title: "LMS SIAPSESPIM",
+  '/sarana-prasarana/simpati-sespim': {
+    title: "Simpati Sespim",
     eyebrow: "Portal Pendukung",
-    description: "Akses resmi LMS SIAPSESPIM untuk mendukung pembelajaran digital, blended learning, dan pengelolaan aktivitas akademik Sespim Polri.",
+    description: "Akses resmi Simpati Sespim untuk mendukung pembelajaran digital, blended learning, dan pengelolaan aktivitas akademik Sespim Polri.",
     externalLink: {
-      label: 'Buka LMS SIAPSESPIM',
-      href: 'https://siapsespimpolri.id/',
-      description: 'Portal resmi LMS SIAPSESPIM'
+      label: 'Buka Simpati Sespim',
+      href: 'https://simpatisespim.id/',
+      description: 'Portal resmi Simpati Sespim'
     },
     sections: [
       {
-        title: 'Akses LMS SIAPSESPIM',
-        body: "LMS SIAPSESPIM merupakan portal pembelajaran digital yang digunakan untuk mendukung proses pendidikan, pembelajaran jarak jauh, blended learning, dan pengelolaan aktivitas akademik di lingkungan Sespim Polri.",
+        title: 'Akses Simpati Sespim',
+        body: "Simpati Sespim merupakan portal pembelajaran digital yang digunakan untuk mendukung proses pendidikan, pembelajaran jarak jauh, blended learning, dan pengelolaan aktivitas akademik di lingkungan Sespim Polri.",
         items: [
-          'Alamat resmi: https://siapsespimpolri.id/',
+          'Alamat resmi: https://simpatisespim.id/',
           'Mendukung pembelajaran digital dan blended learning.',
           'Menjadi pintu akses aktivitas akademik berbasis sistem.'
         ]
       },
       {
         title: 'Kebutuhan Akses',
-        body: 'Pengguna diarahkan membuka portal LMS melalui tautan resmi. Jika layanan membutuhkan autentikasi, peserta didik, tenaga pendidik, atau personel terkait dapat menggunakan akun yang telah ditetapkan oleh pengelola SIAPSESPIM.',
+        body: 'Pengguna diarahkan membuka portal Simpati Sespim melalui tautan resmi. Jika layanan membutuhkan autentikasi, peserta didik, tenaga pendidik, atau personel terkait dapat menggunakan akun yang telah ditetapkan oleh pengelola Simpati Sespim.',
         items: [
           'Gunakan akun resmi yang diberikan oleh pengelola layanan.',
           'Pastikan akses dilakukan melalui alamat portal resmi.',
@@ -2115,19 +2115,19 @@ export const pages: Record<string, PageContent> = {
     sections: [
       {
         title: 'Media Blended Learning Offcampus',
-        body: "Halaman ini disiapkan sebagai media blended learning untuk mendukung pembelajaran offcampus melalui kombinasi tatap muka, Google Meet, LMS SIAPSESPIM, penugasan mandiri, dan referensi digital.",
+        body: "Halaman ini disiapkan sebagai media blended learning untuk mendukung pembelajaran offcampus melalui kombinasi tatap muka, Google Meet, Simpati Sespim, penugasan mandiri, dan referensi digital.",
         items: [
           'Mendukung kelas daring sinkron menggunakan Google Meet.',
-          'Menghubungkan peserta ke LMS SIAPSESPIM untuk materi dan penugasan.',
+          'Menghubungkan peserta ke Simpati Sespim untuk materi dan penugasan.',
           'Menjadi ruang preview alur pembelajaran campuran kampus dan offcampus.'
         ]
       },
       {
         title: 'Kebutuhan Akses',
-        body: 'Jika layanan Offcampus memerlukan akun Google Meet, LMS, VPN, atau autentikasi khusus, detail teknis dapat ditambahkan setelah informasi resmi tersedia.',
+        body: 'Jika layanan Offcampus memerlukan akun Google Meet, Simpati Sespim, VPN, atau autentikasi khusus, detail teknis dapat ditambahkan setelah informasi resmi tersedia.',
         items: [
           'Gunakan jaringan dan perangkat yang aman untuk mengikuti kelas daring.',
-          'Pastikan akun yang digunakan memiliki izin akses Google Meet dan LMS.',
+          'Pastikan akun yang digunakan memiliki izin akses Google Meet dan Simpati Sespim.',
           'Hubungi admin internal jika mengalami kendala autentikasi atau tautan kelas.'
         ]
       }

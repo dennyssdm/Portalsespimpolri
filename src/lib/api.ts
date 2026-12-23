@@ -79,10 +79,15 @@ export async function serverFetch(path: string, options: RequestInit = {}) {
  */
 export function getMediaUrl(url: string | null | undefined): string {
   if (!url) return ''
-  if (url.startsWith('http')) return url
-  
+  if (url.startsWith('http') || url.startsWith('data:')) return url
+
   const path = url.startsWith('/') ? url : `/${url}`
-  
+
+  // Static frontend assets in public/images must be served by Next.js, not backend API
+  if (path.startsWith('/images/')) {
+    return path
+  }
+
   const isVercel = process.env.VERCEL === '1' || 
     (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
   const isApiLocalhost = API_BASE_URL.includes('localhost') || API_BASE_URL.includes('127.0.0.1')

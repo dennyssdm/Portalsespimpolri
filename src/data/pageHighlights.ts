@@ -789,7 +789,7 @@ export const pageHighlights: Record<string, PageHighlight> = {
   },
   '/sarana-prasarana': {
     label: 'Layanan Pendukung',
-    summary: 'Akses pendukung kegiatan akademik dan kesejahteraan melalui eLibrary, Perpusnas, Ejurnal, LMS SIAPSESPIM, Cek Plagiarisme, Simulasi, Dashboard, Offcampus, dan Klinik Pratama.',
+    summary: 'Akses pendukung kegiatan akademik dan kesejahteraan melalui eLibrary, Perpusnas, Ejurnal, Simpati Sespim, Cek Plagiarisme, Simulasi, Dashboard, Offcampus, dan Klinik Pratama.',
     stats: [
       { value: '9', label: 'Portal pendukung' },
       { value: '8', label: 'Layanan akademik' },
@@ -817,9 +817,9 @@ export const pageHighlights: Record<string, PageHighlight> = {
         href: '/sarana-prasarana/ejurnal'
       },
       {
-        title: 'LMS SIAPSESPIM',
-        description: 'Gerbang pembelajaran digital dan pengelolaan aktivitas akademik melalui portal resmi SIAPSESPIM.',
-        href: '/sarana-prasarana/lms-siapsespim'
+        title: 'Simpati Sespim',
+        description: 'Gerbang pembelajaran digital dan pengelolaan aktivitas akademik melalui portal resmi Simpati Sespim.',
+        href: '/sarana-prasarana/simpati-sespim'
       },
       {
         title: 'Cek Plagiarisme',
@@ -838,7 +838,7 @@ export const pageHighlights: Record<string, PageHighlight> = {
       },
       {
         title: 'Offcampus',
-        description: 'Media blended learning untuk kelas daring, Google Meet, LMS, penugasan, dan referensi digital offcampus.',
+        description: 'Media blended learning untuk kelas daring, Google Meet, Simpati Sespim, penugasan, dan referensi digital offcampus.',
         href: '/sarana-prasarana/offcampus'
       },
       {
@@ -850,14 +850,14 @@ export const pageHighlights: Record<string, PageHighlight> = {
     sideNotes: [
       {
         title: 'Portal eksternal',
-        body: 'LMS SIAPSESPIM telah terhubung ke portal resmi https://siapsespimpolri.id/.'
+        body: 'Simpati Sespim telah terhubung ke portal resmi https://simpatisespim.id/.'
       },
       {
         title: 'Kebutuhan akses',
         body: 'Beberapa layanan dapat membutuhkan autentikasi pada fase integrasi.'
       }
     ],
-    cta: { label: 'Buka LMS SIAPSESPIM', href: '/sarana-prasarana/lms-siapsespim' }
+    cta: { label: 'Buka Simpati Sespim', href: '/sarana-prasarana/simpati-sespim' }
   }
 }
 

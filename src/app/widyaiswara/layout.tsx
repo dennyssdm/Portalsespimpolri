@@ -18,7 +18,7 @@ export default function WidyaiswaraLayout({
     } else {
       const user = JSON.parse(userJson)
       // Widyaiswara and Serdik are allowed to access these pages (individual page filters apply)
-      if (['admin', 'super_admin', 'widyaiswara', 'stakeholder', 'serdik'].includes(user.role)) {
+      if (['admin', 'super_admin', 'widyaiswara', 'stakeholder', 'pimpinan', 'serdik'].includes(user.role)) {
         setAuthorized(true)
       } else {
         router.push('/login?message=forbidden')

@@ -17,8 +17,8 @@ export default function PublikasiLayout({
       router.push('/login?message=unauthorized&redirect=/publikasi')
     } else {
       const user = JSON.parse(userJson)
-      // Publikasi is restricted to internal roles: admin, super_admin, widyaiswara, serdik, stakeholder
-      if (['admin', 'super_admin', 'widyaiswara', 'serdik', 'stakeholder'].includes(user.role)) {
+      // Publikasi is restricted to internal roles: admin, super_admin, widyaiswara, serdik, stakeholder, pimpinan
+      if (['admin', 'super_admin', 'widyaiswara', 'serdik', 'stakeholder', 'pimpinan'].includes(user.role)) {
         setAuthorized(true)
       } else {
         router.push('/login?message=forbidden')
